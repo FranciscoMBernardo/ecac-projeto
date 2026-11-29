@@ -25,3 +25,6 @@ soundfile>=0.12
 soxr>=0.3
 pillow>=9.0
 tqdm>=4.60
+
+# media.py (André, 4.5): inventário do áudio
+mutagen>=1.47

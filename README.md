@@ -60,7 +60,28 @@ Entrega: sábado, 5 dez 2026, 23:59. Plano e divisão de trabalho: ver o doc "EC
 | `01_primeiro_olhar`, `02_dados`, `04_duplicados`, `05_classes`, `07_08_modelo` | Kiko |
 | `03_exploratoria`, `04_media` + `media.py`, `06_avaliacao` + `avaliacao.py` | André |
 | `04_faltas_erros`, `04_outliers` + `outliers.py` | Zé |
-| `base_app/` | app base dos professores (secção 16) + `ecac_extractors/` |
+| `limpeza.py` (4.6: `aplicar_limpeza()`) | Kiko |
+| `base_app/student_pipeline.py`, `base_app/cache.py` | Kiko |
+| `base_app/feat_meta.py`, `base_app/feat_lyrics.py` | Zé |
+| `base_app/feat_audio.py` | André |
+| `base_app/feat_cover.py` | Zé (`cover_engineered`) e André (`cover_embedding`) |
+| `base_app/app.py`, `contract.py`, `ecac_extractors/` | professores (não mexer) |
+
+### Como usar o dataset limpo (4.6) nos notebooks
+
+```python
+from utils import load_data
+from limpeza import aplicar_limpeza, grupos_validacao, COLUNAS_LEAKAGE
+
+meta_train, meta_test, av_train, av_test = load_data()
+treino, teste, decisoes = aplicar_limpeza(meta_train, meta_test)   # 904 e 409 linhas
+grupos = grupos_validacao(treino)       # para StratifiedGroupKFold (secção 8)
+```
+
+### Features (secção 10)
+
+Cada um escreve as suas features no seu `base_app/feat_*.py` (o contrato está no topo de cada
+ficheiro). Os notebooks e a app usam as mesmas funções, por isso não há duas versões do mesmo código.
 | `docs/` | README e notebook dos extratores pré-treinados |
 
 ## Correr a app

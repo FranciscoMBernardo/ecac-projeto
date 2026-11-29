@@ -34,8 +34,6 @@ It does not read ``truth/``, ``merge_original/`` or ``av_values.csv``.
 
 from __future__ import annotations
 
-import hashlib
-import re
 from pathlib import Path
 
 import joblib
@@ -48,6 +46,17 @@ from sklearn.pipeline import Pipeline
 QUADRANTS = ("Q1", "Q2", "Q3", "Q4")
 K = 5
 
+# Cada domínio tem o seu ficheiro e o seu dono (ver README): só se mexe no seu.
+#   feat_meta.py   -> metadata_features  (Zé)
+#   feat_audio.py  -> audio_features     (André)
+#   feat_lyrics.py -> lyric_features     (Zé)
+#   feat_cover.py  -> cover_features     (Zé: desenhadas, André: embedding)
+from cache import cached_vector  # noqa: E402,F401  (um vetor por ficheiro, guardado em cache/)
+from feat_meta import metadata_features  # noqa: E402
+from feat_audio import audio_features  # noqa: E402
+from feat_lyrics import lyric_features  # noqa: E402
+from feat_cover import cover_features  # noqa: E402
+
 _HERE = Path(__file__).resolve().parent
 _DATASET = _HERE.parent / "dataset"
 _TABLES = _DATASET / "build" / "MERGE_ECAC" / "merge_ecac"
@@ -58,9 +67,7 @@ AUDIO_DIR = _MEDIA / "audio"
 LYRICS_DIR = _MEDIA / "lyrics"
 COVERS_DIR = _MEDIA / "album_covers"
 MODEL_PATH = _HERE / "model.joblib"
-_CACHE_DIR = _HERE / "cache"
 
-_YEAR = re.compile(r"\d{4}")
 _EXPECTED_TREE = """\
 app_project/
   base_app/
@@ -98,91 +105,6 @@ def _find_media(folder: Path, song_id, suffix: str) -> Path | None:
         if path.is_file():
             return path
     return None
-
-
-# === STUDENT: extend this function. The body below is a working prototype:
-# it uses Duration and Year only. metadata also holds the other columns of
-# metadata.csv, except Quadrant. Keep the columns you consider relevant.
-# A number you cannot compute is float("nan"). A text column for an encoder
-# in the pipeline is "" when the cell is blank, never NaN.
-# Return the same keys for every song.
-def metadata_features(metadata: dict | None) -> dict:
-    """Prototype: duration and year, plus an indicator when each one is missing."""
-    metadata = metadata or {}
-    
-    duration = _duration(metadata.get("Duration"))
-    year = _year(metadata.get("Year"))
-    return {
-        "duration_sec": duration,
-        "year": year,
-        "duration_missing": float(np.isnan(duration)),
-        "year_missing": float(np.isnan(year)),
-    }
-
-
-def cached_vector(path, compute, cache_name: str) -> np.ndarray:
-    """Vector for this file. Computed once per ``cache_name`` and file contents.
-
-    ``compute(path)`` returns a one-dimensional array. ``cache_name`` is the
-    model name and version: change it when the model changes, or an old vector
-    is reused. The same bytes, from the dataset or from an upload, share one entry.
-    """
-    path = Path(path)
-    digest = hashlib.sha256()
-    digest.update(cache_name.encode("utf-8"))
-    digest.update(b"\0")
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    folder = _CACHE_DIR / _cache_folder(cache_name)
-    folder.mkdir(parents=True, exist_ok=True)
-    stored = folder / f"{digest.hexdigest()}.npy"
-    if stored.is_file():
-        return np.load(stored)
-    vector = np.asarray(compute(path), dtype=float).reshape(-1)
-    np.save(stored, vector)
-    return vector
-
-
-def _cache_folder(cache_name: str) -> str:
-    cleaned = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in cache_name.strip())
-    return cleaned or "embedding"
-
-
-# === STUDENT: fill in this function to extract features from the audio file.
-# Return {} to leave audio unused.
-def audio_features(audio_path=None) -> dict:
-    """No audio columns yet. Return {} to leave audio unused.
-
-    Return the same keys for every song. Use ``float("nan")`` when ``audio_path``
-    is None or the file cannot be read.
-    """
-    del audio_path
-    return {}
-
-
-# === STUDENT: fill in this function to extract features from the lyrics file.
-# Return {} to leave lyrics unused.
-def lyric_features(lyrics_path=None) -> dict:
-    """No lyric columns yet. Return {} to leave lyrics unused.
-
-    Return the same keys for every song. Use ``float("nan")`` for a missing
-    number. Use ``""`` for missing text that an encoder in the pipeline will read.
-    """
-    del lyrics_path
-    return {}
-
-
-# === STUDENT: fill in this function to extract features from the cover image.
-# Return {} to leave the cover unused.
-def cover_features(cover_path=None) -> dict:
-    """No cover columns yet. Return {} to leave the cover unused.
-
-    Return the same keys for every song. Use ``float("nan")`` when ``cover_path``
-    is None or the file cannot be read.
-    """
-    del cover_path
-    return {}
 
 
 def feature_row(metadata, audio_path=None, lyrics_path=None, cover_path=None) -> dict:
@@ -320,28 +242,6 @@ def _song_metadata(record: dict | None) -> dict:
             continue
         sent[str(key)] = text
     return sent
-
-
-def _duration(value) -> float:
-    if value is None:
-        return np.nan
-    text = str(value).strip()
-    if text == "":
-        return np.nan
-    try:
-        return float(text)
-    except ValueError:
-        return np.nan
-
-
-def _year(value) -> float:
-    if value is None:
-        return np.nan
-    text = str(value).strip()
-    match = _YEAR.search(text)
-    if match is None:
-        return np.nan
-    return float(match.group(0))
 
 
 def _column_order(rows: list[dict]) -> list[str]:
