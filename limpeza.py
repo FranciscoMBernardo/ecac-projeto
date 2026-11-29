@@ -70,7 +70,8 @@ def grupos_validacao(df):
     grupos = df["Artist"].map(limpa_artista)
     for song_id, grupo in JUNTAR_GRUPO.items():
         grupos[df["Audio_Song"] == song_id] = grupo
-    return grupos
+    # object e não o texto Arrow do pandas 3: o sklearn não consegue indexar um array Arrow
+    return grupos.to_numpy(dtype=object)
 
 
 def remover_duplicados(treino, teste):
