@@ -1,0 +1,18 @@
+# Dataset (1 GB): cada um tem a sua cópia local, nunca vai para o git
+dataset/
+
+# Ambientes e caches do Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Backups (o histórico do git já é o backup)
+*_backup.ipynb
+
+# Lixo de sistema
+__MACOSX/
+.DS_Store
+Thumbs.db
+desktop.ini
