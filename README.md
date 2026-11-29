@@ -19,14 +19,30 @@ Entrega: sábado, 5 dez 2026, 23:59. Plano e divisão de trabalho: ver o doc "EC
    ```
 
    O `utils.py` e a app procuram o dataset neste sítio exato.
-3. **Criar o ambiente** (Python 3.12 ou mais recente):
+3. **Criar o ambiente** (todos com as mesmas versões; cada um instala no seu PC).
+   No terminal, dentro da pasta `ecac-projeto`, uma linha de cada vez:
+
+   **Com conda (Anaconda/Miniconda)**:
 
    ```bash
-   python -m venv .venv
-   .venv\Scripts\activate          # Windows
+   conda create -n ecac python=3.12 -y
+   conda activate ecac
+   python --version                 # tem de dar 3.12.x
    pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
    pip install -r requirements.txt
    ```
+
+   **Sem conda** (Python 3.12 instalado de python.org):
+
+   ```bash
+   py -3.12 -m venv .venv
+   .venv\Scripts\activate
+   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+   pip install -r requirements.txt
+   ```
+
+   No VS Code, nos notebooks: **Select Kernel → Python Environments → ecac** (ou `.venv`).
+   Sempre que abrires um terminal para o projeto: `conda activate ecac` primeiro.
 
 ## Regras do grupo
 
