@@ -1,0 +1,46 @@
+{
+  "modelos": {
+    "audio": {
+      "model": "PANNs CNN14 (32 kHz)",
+      "weights": "Cnn14_mAP=0.431.pth",
+      "source": "https://zenodo.org/record/3987831 (code: https://github.com/qiuqiangkong/audioset_tagging_cnn)",
+      "reference": "Kong et al. (2020), PANNs: Large-scale pretrained audio neural networks for audio pattern recognition",
+      "trained_on": "AudioSet: about 2 million 10-second clips from YouTube, each tagged with some of 527 sound classes",
+      "output": "2048 activations of the penultimate layer (fc1), per 10-second window",
+      "checkpoint": {
+        "file": "C:\\Users\\Lenovo\\.cache\\ecac_extractors\\Cnn14_mAP=0.431.pth",
+        "sha256": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31"
+      },
+      "sample_rate": 32000,
+      "window_seconds": 10.0,
+      "mel_bands": "64, from 50 Hz to 14 kHz",
+      "summary": "mean over the windows of the song"
+    },
+    "capas": {
+      "model": "ResNet-50, torchvision weights IMAGENET1K_V2",
+      "source": "https://pytorch.org/vision/stable/models/generated/torchvision.models.resnet50.html",
+      "trained_on": "ImageNet-1k: about 1.28 million photographs, each labelled with one of 1000 object categories",
+      "output": "2048 numbers of the global average pooling, before the 1000-way head",
+      "weights_url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+      "preprocessing": "ImageClassification(     crop_size=[224]     resize_size=[232]     mean=[0.485, 0.456, 0.406]     std=[0.229, 0.224, 0.225]     interpolation=InterpolationMode.BILINEAR )",
+      "dimension": 2048
+    }
+  },
+  "execucoes": {
+    "capas": {
+      "ficheiros": 1214,
+      "falhas": [],
+      "minutos": 3.0
+    },
+    "letras": {
+      "ficheiros": 0,
+      "falhas": [],
+      "minutos": 0.0
+    },
+    "audio": {
+      "ficheiros": 1323,
+      "falhas": [],
+      "minutos": 64.3
+    }
+  }
+}
