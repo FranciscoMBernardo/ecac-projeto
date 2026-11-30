@@ -137,10 +137,39 @@ def _cov_sobel(img: np.ndarray):
     return gy, gx
 
 
+# =====================================================================================
+# André: cover_embedding (10.2) - ResNet-50, pesos IMAGENET1K_V2 (ecac_extractors.CoverEmbedder)
+# =====================================================================================
+# A capa é convertida para RGB, redimensionada (lado menor 232), cortada ao quadrado central
+# 224x224 e normalizada com as médias/desvios do ImageNet; ficam as 2048 saídas do global
+# average pooling, antes da camada de classificação. Modelo congelado, nada treinado aqui.
+RESNET_DIM = 2048
+_RESNET_CACHE = "resnet50_IMAGENET1K_V2_pool_v1"
+NOMES_RESNET = [f"cov_resnet_{i:04d}" for i in range(RESNET_DIM)]
+_RESNET = None
+
+
+def _resnet():
+    """O modelo é carregado UMA vez, e só quando há uma capa que ainda não está na cache."""
+    global _RESNET
+    if _RESNET is None:
+        from ecac_extractors import CoverEmbedder
+        _RESNET = CoverEmbedder()
+    return _RESNET
+
+
 def cover_embedding(cover_path=None) -> dict:
-    """André: embedding ResNet-50 da capa."""
-    del cover_path
-    return {}
+    """André: as 2048 colunas da ResNet-50 (nan em todas se não houver capa legível)."""
+    if cover_path is None or not Path(cover_path).is_file():
+        return {nome: float("nan") for nome in NOMES_RESNET}
+    from cache import cached_vector
+    try:
+        vetor = cached_vector(cover_path, lambda p: _resnet()(p), _RESNET_CACHE)
+    except (OSError, ValueError, RuntimeError):  # imagem ilegível; um erro de instalação não é apanhado
+        return {nome: float("nan") for nome in NOMES_RESNET}
+    if vetor.shape != (RESNET_DIM,):
+        return {nome: float("nan") for nome in NOMES_RESNET}
+    return dict(zip(NOMES_RESNET, vetor.astype(float).tolist()))
 
 
 def cover_features(cover_path=None) -> dict:

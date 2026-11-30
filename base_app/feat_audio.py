@@ -156,6 +156,42 @@ def audio_engineered(audio_path=None) -> dict:
     return {nome: (float(v) if math.isfinite(v) else float("nan")) for nome, v in zip(NOMES_10_1, vetor)}
 
 
+# =====================================================================================
+# 10.2 - EMBEDDING PRÉ-TREINADO: PANNs CNN14 (ecac_extractors.AudioEmbedder)
+# =====================================================================================
+# O áudio é descodificado em mono a 32 kHz, cortado em janelas de 10 s, e cada janela passa
+# pela CNN14 congelada; fica a média das 2048 ativações da penúltima camada (fc1). Nada é
+# treinado nas nossas músicas, por isso o vetor do teste pode ser calculado com os outros (10.6).
+# O nome da cache leva o checkpoint: se o modelo mudar, os vetores antigos não são reaproveitados.
+CNN14_DIM = 2048
+_CNN14_CACHE = "panns_cnn14_mAP0.431_mean_v1"
+NOMES_CNN14 = [f"aud_cnn14_{i:04d}" for i in range(CNN14_DIM)]
+_CNN14 = None
+
+
+def _cnn14():
+    """O modelo é carregado UMA vez, e só quando há um áudio que ainda não está na cache."""
+    global _CNN14
+    if _CNN14 is None:
+        from ecac_extractors import AudioEmbedder
+        _CNN14 = AudioEmbedder()
+    return _CNN14
+
+
+def audio_embedding(audio_path=None) -> dict:
+    """10.2: as 2048 colunas da CNN14 (nan em todas se não houver áudio legível)."""
+    if audio_path is None or not Path(audio_path).is_file():
+        return {nome: float("nan") for nome in NOMES_CNN14}
+    from cache import cached_vector
+    try:
+        vetor = cached_vector(audio_path, lambda p: _cnn14()(p), _CNN14_CACHE)
+    except (OSError, ValueError, RuntimeError):  # ficheiro ilegível; um erro de instalação não é apanhado
+        return {nome: float("nan") for nome in NOMES_CNN14}
+    if vetor.shape != (CNN14_DIM,):
+        return {nome: float("nan") for nome in NOMES_CNN14}
+    return dict(zip(NOMES_CNN14, vetor.astype(float).tolist()))
+
+
 def audio_features(audio_path=None) -> dict:
-    """É esta que o student_pipeline.py chama. O embedding CNN14 (10.2) entra aqui depois."""
-    return {**audio_engineered(audio_path)}
+    """É esta que o student_pipeline.py chama: 10.1 (desenhadas) + 10.2 (CNN14)."""
+    return {**audio_engineered(audio_path), **audio_embedding(audio_path)}
