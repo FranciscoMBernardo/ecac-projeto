@@ -50,7 +50,6 @@ import re
 
 import numpy as np
 
-_YEAR = re.compile(r"\d{4}")
 _NAO_ALFANUM = re.compile(r"[^0-9a-z]+")
 
 # 10.5: as únicas colunas de tags que entram (ver a tabela no topo)
@@ -65,14 +64,17 @@ def metadata_features(metadata: dict | None) -> dict:
     """Uma música -> dict com as features dos metadados (prefixo meta_)."""
     metadata = metadata or {}
     duration = _duration(metadata.get("Duration"))
-    year = _year(metadata.get("Year"))
+    year = _ano(metadata)
     tags = tag_text(metadata)
     return {
-        # protótipo dos professores (10.1 completa-se com as colunas mantidas na 3)
+        # 10.1: colunas numéricas mantidas na 3 (Duration, ActualYear, StyleWeights)
         "meta_duration_sec": duration,
         "meta_year": year,
         "meta_duration_missing": float(np.isnan(duration)),
         "meta_year_missing": float(np.isnan(year)),
+        "meta_n_genres": float(_n_itens(metadata.get("Genres"))),
+        "meta_n_styles": float(_n_itens(metadata.get("Styles"))),
+        "meta_style_weight_mean": _peso_medio(metadata.get("Styles"), metadata.get("StyleWeights")),
         # 10.5
         TAG_COLUMN: tags,
         "meta_tags_missing": float(tags == ""),
@@ -118,7 +120,24 @@ def make_tag_vectorizer(min_df: int = TAG_MIN_DF):
     )
 
 
-# ------------------------------------------------------------------ protótipo
+# ------------------------------------------------------------------ 10.1 colunas numéricas
+# As regras da 4.3 (utils.corrigir_erros) que se aplicam a UMA linha sem estatística nenhuma.
+# Repetem-se aqui porque a app recebe a linha em bruto (não passa pela limpeza.py).
+# Os limiares dos outliers (4.4) e as medianas (4.2) são aprendidos: ficam no Pipeline (imputer).
+#   meta_duration_sec       Duration em segundos. ms (>=10000 e múltiplo de 1000) -> /1000;
+#                           <=0 ou 9999 (sentinela) -> NaN                       eixo: arousal
+#   meta_year               ano da música: ano de Year; se faltar, ActualYear válido
+#                           (4 dígitos); se faltar, ano de LowestYear. Year e ActualYear
+#                           são iguais no original (4.2), por isso Year vem primeiro.
+#                           Futuro (> 2026) ou 9999 -> NaN                       eixo: nenhum
+#   meta_*_missing          indicador de falta das duas anteriores (a falta da Duration
+#                           foi vista como MNAR na 4.2)
+#   meta_n_genres/_styles   n.º de tags (0 se vazio)                             eixo: nenhum
+#   meta_style_weight_mean  média dos StyleWeights (força das tags de estilo);
+#                           NaN se faltar ou se o n.º de pesos ≠ n.º de estilos (4.3)  eixo: nenhum
+_HOJE_ANO = 2026  # o mesmo HOJE de utils.py
+
+
 def _duration(value) -> float:
     if value is None:
         return np.nan
@@ -126,13 +145,50 @@ def _duration(value) -> float:
     if text == "":
         return np.nan
     try:
-        return float(text)
+        d = float(text)
     except ValueError:
         return np.nan
-
-
-def _year(value) -> float:
-    if value is None:
+    if d >= 10000 and d != 9999 and d % 1000 == 0:   # milissegundos
+        d /= 1000
+    if d <= 0 or d == 9999:
         return np.nan
-    match = _YEAR.search(str(value).strip())
-    return np.nan if match is None else float(match.group(0))
+    return d
+
+
+def _ano_valido(texto, padrao) -> float:
+    if texto is None:
+        return np.nan
+    m = re.search(padrao, str(texto).strip())
+    if m is None:
+        return np.nan
+    ano = float(next(g for g in m.groups() if g))
+    return np.nan if ano > _HOJE_ANO else ano
+
+
+def _ano(metadata: dict) -> float:
+    # Year e LowestYear aparecem nos dois formatos (4.3: "fora do formato" mas datas válidas)
+    for coluna, padrao in (("Year", r"^(\d{4})-|/(\d{4})$"),
+                           ("ActualYear", r"^(\d{4})(?:\.0)?$"),
+                           ("LowestYear", r"/(\d{4})$|^(\d{4})-")):
+        ano = _ano_valido(metadata.get(coluna), padrao)
+        if not np.isnan(ano):
+            return ano
+    return np.nan
+
+
+def _n_itens(valor) -> int:
+    if valor is None or str(valor).strip() == "":
+        return 0
+    return len([t for t in str(valor).split(",") if t.strip()])
+
+
+def _peso_medio(tags, pesos) -> float:
+    if pesos is None or str(pesos).strip() == "":
+        return np.nan
+    try:
+        valores = [float(p) for p in str(pesos).split(",") if p.strip()]
+    except ValueError:
+        return np.nan
+    if not valores or len(valores) != _n_itens(tags):
+        return np.nan
+    return float(np.mean(valores))
