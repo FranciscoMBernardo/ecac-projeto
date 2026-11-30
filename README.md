@@ -61,6 +61,7 @@ Entrega: sábado, 5 dez 2026, 23:59. Plano e divisão de trabalho: ver o doc "EC
 | `03_exploratoria`, `04_media` + `media.py`, `06_avaliacao` + `avaliacao.py` | André |
 | `04_faltas_erros`, `04_outliers` + `outliers.py` | Zé |
 | `limpeza.py` (4.6: `aplicar_limpeza()`) | Kiko |
+| `preprocessamento.py` (limpeza como passos do Pipeline), `avaliacao_nested.py` (nested CV por artista) | Kiko |
 | `base_app/student_pipeline.py`, `base_app/cache.py` | Kiko |
 | `base_app/feat_meta.py`, `base_app/feat_lyrics.py` | Zé |
 | `base_app/feat_audio.py` | André |
