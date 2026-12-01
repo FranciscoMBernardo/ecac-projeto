@@ -164,3 +164,40 @@ def _repetidas(linhas_norm: list[str]) -> int:
             rep += 1
         vistas.add(linha)
     return rep
+
+
+# =====================================================================================
+# André: lyric_embedding (10.2) - all-MiniLM-L6-v2 (ecac_extractors.LyricsEmbedder)
+# =====================================================================================
+# A letra é lida sem linhas vazias, partida em pedaços que cabem no limite de word pieces do
+# modelo, cada pedaço vira um vetor de 384 números (comprimento 1), e fica a média pesada pelo
+# tamanho de cada pedaço, normalizada outra vez. Modelo congelado, nada treinado aqui (10.6).
+# NOTA: lyric_features() (Zé) continua só com as desenhadas, para a tabela da 10.1. Para o modelo
+# usar o embedding, junta-se esta função em lyric_features ou no feature_row do student_pipeline.
+MINILM_DIM = 384
+_MINILM_CACHE = "all-MiniLM-L6-v2_chunks_v1"
+NOMES_MINILM = [f"lyr_minilm_{i:03d}" for i in range(MINILM_DIM)]
+_MINILM = None
+
+
+def _minilm():
+    """O modelo é carregado UMA vez, e só quando há uma letra que ainda não está na cache."""
+    global _MINILM
+    if _MINILM is None:
+        from ecac_extractors import LyricsEmbedder
+        _MINILM = LyricsEmbedder()
+    return _MINILM
+
+
+def lyric_embedding(lyrics_path=None) -> dict:
+    """André: as 384 colunas do MiniLM (nan em todas se não houver letra legível ou se estiver vazia)."""
+    if lyrics_path is None or not Path(lyrics_path).is_file():
+        return {nome: float("nan") for nome in NOMES_MINILM}
+    from cache import cached_vector
+    try:
+        vetor = cached_vector(lyrics_path, lambda p: _minilm()(Path(p)), _MINILM_CACHE)
+    except (OSError, ValueError, RuntimeError):  # letra vazia/ilegível; um erro de instalação não é apanhado
+        return {nome: float("nan") for nome in NOMES_MINILM}
+    if vetor.shape != (MINILM_DIM,):
+        return {nome: float("nan") for nome in NOMES_MINILM}
+    return dict(zip(NOMES_MINILM, vetor.astype(float).tolist()))
