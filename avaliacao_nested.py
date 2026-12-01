@@ -29,27 +29,29 @@ def _folds():
     return StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=0)
 
 
-def _f1_de_cada_candidato(prep, X_tr, y_tr, X_va, y_va):
+def _f1_de_cada_candidato(prep, X_tr, y_tr, X_va, y_va, candidatos):
     """Ajusta o pré-processamento no treino e devolve o macro F1 de cada candidato na validação."""
     p = clone(prep).fit(X_tr, y_tr)
     A_tr, A_va = p.transform(X_tr), p.transform(X_va)
     return [f1_score(y_va, KNeighborsClassifier(**c).fit(A_tr, y_tr).predict(A_va), average="macro")
-            for c in CANDIDATOS]
+            for c in candidatos]
 
 
-def nested_cv(prep, df, y, grupos):
+def nested_cv(prep, df, y, grupos, grelha=None):
     """prep: um transformer (ex.: Pipeline sem o kNN). df: a tabela; y: as classes; grupos: o artista.
 
+    grelha: as combinações do kNN a testar (por omissão, a grelha mínima GRELHA).
     Devolve um dict com o macro F1 e a accuracy de cada fold exterior e a combinação escolhida.
     """
+    candidatos = CANDIDATOS if grelha is None else list(ParameterGrid(grelha))
     y, grupos = np.asarray(y, dtype=object), np.asarray(grupos, dtype=object)
     f1s, accs, escolhas = [], [], []
     for tr, te in _folds().split(df, y, grupos):
         df_tr, y_tr, g_tr = df.iloc[tr], y[tr], grupos[tr]
         # loop interior: só o treino deste fold exterior
-        notas = np.mean([_f1_de_cada_candidato(prep, df_tr.iloc[a], y_tr[a], df_tr.iloc[b], y_tr[b])
+        notas = np.mean([_f1_de_cada_candidato(prep, df_tr.iloc[a], y_tr[a], df_tr.iloc[b], y_tr[b], candidatos)
                          for a, b in _folds().split(df_tr, y_tr, g_tr)], axis=0)
-        melhor = CANDIDATOS[int(np.argmax(notas))]          # argmax fica com o primeiro num empate
+        melhor = candidatos[int(np.argmax(notas))]          # argmax fica com o primeiro num empate
         # refit no treino exterior inteiro e avaliação no fold exterior
         p = clone(prep).fit(df_tr, y_tr)
         knn = KNeighborsClassifier(**melhor).fit(p.transform(df_tr), y_tr)

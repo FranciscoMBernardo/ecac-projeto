@@ -62,6 +62,9 @@ Entrega: sábado, 5 dez 2026, 23:59. Plano e divisão de trabalho: ver o doc "EC
 | `04_faltas_erros`, `04_outliers` + `outliers.py` | Zé |
 | `limpeza.py` (4.6: `aplicar_limpeza()`) | Kiko |
 | `preprocessamento.py` (limpeza como passos do Pipeline), `avaliacao_nested.py` (nested CV por artista) | Kiko |
+| `duplicados.py` (detetor A2/A3 para a secção 6) | Kiko |
+| `matriz_features.py` (matriz de features com o `feature_row` da app), `grelha.py` (secção 12) | Kiko |
+| `base_app/passos_pipeline.py` (limpeza 4.3/4.4 dentro do Pipeline da app) | Kiko |
 | `base_app/student_pipeline.py`, `base_app/cache.py` | Kiko |
 | `base_app/feat_meta.py`, `base_app/feat_lyrics.py` | Zé |
 | `base_app/feat_audio.py` | André |
@@ -78,6 +81,12 @@ meta_train, meta_test, av_train, av_test = load_data()
 treino, teste, decisoes = aplicar_limpeza(meta_train, meta_test)   # 904 e 409 linhas
 grupos = grupos_validacao(treino)       # para StratifiedGroupKFold (secção 8)
 ```
+
+### Matriz de features (secções 12 e 14)
+
+`matriz_features.carregar_matriz()` constrói `dataset/features/matriz.csv` da primeira vez (alguns minutos,
+usa a cache dos embeddings) e depois só a lê. Se mudarem features ou entrar um embedding novo:
+`carregar_matriz(recalcular=True)`.
 
 ### Features (secção 10)
 
