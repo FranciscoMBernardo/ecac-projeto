@@ -191,8 +191,8 @@ def _minilm():
 
 def lyric_embedding(lyrics_path=None) -> dict:
     """André: as 384 colunas do MiniLM (nan em todas se não houver letra legível ou se estiver vazia)."""
-    if lyrics_path is None or not Path(lyrics_path).is_file():
-        return {nome: float("nan") for nome in NOMES_MINILM}
+    if lyrics_path is None or not Path(lyrics_path).is_file() or not _ler(lyrics_path).strip():
+        return {nome: float("nan") for nome in NOMES_MINILM}   # letra vazia: nem se carrega o modelo
     from cache import cached_vector
     try:
         vetor = cached_vector(lyrics_path, lambda p: _minilm()(Path(p)), _MINILM_CACHE)

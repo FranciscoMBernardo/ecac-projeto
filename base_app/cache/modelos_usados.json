@@ -38,23 +38,25 @@
       "summary": "mean of the piece vectors weighted by word pieces, scaled to length 1"
     }
   },
-  "execucoes": {
+  "primeira_extracao": {
+    "nota": "tempo real da 1.ª extração (sem cache), CPU do portátil do André, 30 nov / 1 dez 2026",
     "capas": {
       "ficheiros": 1214,
       "falhas": [],
-      "minutos": 0.2
+      "minutos": 3.0
     },
     "letras": {
       "ficheiros": 1323,
       "falhas": [
         "MT0002360219"
       ],
-      "minutos": 0.4
+      "minutos": 3.0,
+      "nota": "MT0002360219 tem o ficheiro da letra vazio (0 bytes)"
     },
     "audio": {
       "ficheiros": 1323,
       "falhas": [],
-      "minutos": 0.6
+      "minutos": 64.3
     }
   }
 }
