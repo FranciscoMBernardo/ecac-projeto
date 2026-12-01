@@ -47,11 +47,8 @@
     },
     "letras": {
       "ficheiros": 1323,
-      "falhas": [
-        "MT0002360219"
-      ],
-      "minutos": 3.0,
-      "nota": "MT0002360219 tem o ficheiro da letra vazio (0 bytes)"
+      "falhas": [],
+      "minutos": 4.3
     },
     "audio": {
       "ficheiros": 1323,

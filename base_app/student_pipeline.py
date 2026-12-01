@@ -63,7 +63,7 @@ from cache import cached_vector  # noqa: E402,F401  (um vetor por ficheiro, guar
 from feat_meta import TAG_COLUMN, make_tag_vectorizer, metadata_features  # noqa: E402
 from passos_pipeline import LimparNumericasMeta  # noqa: E402
 from feat_audio import audio_features  # noqa: E402
-from feat_lyrics import lyric_features  # noqa: E402
+from feat_lyrics import lyric_embedding, lyric_features  # noqa: E402
 from feat_cover import cover_features  # noqa: E402
 
 _HERE = Path(__file__).resolve().parent
@@ -116,6 +116,14 @@ def _find_media(folder: Path, song_id, suffix: str) -> Path | None:
     return None
 
 
+def _letras(lyrics_path) -> dict:
+    """lyric_features (Zé) + o embedding MiniLM (André, 10.2), se a lyric_features ainda não o trouxer."""
+    letras = lyric_features(lyrics_path)
+    if not any(nome.startswith("lyr_minilm_") for nome in letras):
+        letras = {**letras, **lyric_embedding(lyrics_path)}
+    return letras
+
+
 def feature_row(metadata, audio_path=None, lyrics_path=None, cover_path=None) -> dict:
     """One song, in the order the feature functions are written.
 
@@ -125,7 +133,7 @@ def feature_row(metadata, audio_path=None, lyrics_path=None, cover_path=None) ->
     parts = [
         metadata_features(metadata),
         audio_features(audio_path),
-        lyric_features(lyrics_path),
+        _letras(lyrics_path),
         cover_features(cover_path),
     ]
     row = {}
