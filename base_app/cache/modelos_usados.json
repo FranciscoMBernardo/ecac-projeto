@@ -24,18 +24,34 @@
       "weights_url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
       "preprocessing": "ImageClassification(     crop_size=[224]     resize_size=[232]     mean=[0.485, 0.456, 0.406]     std=[0.229, 0.224, 0.225]     interpolation=InterpolationMode.BILINEAR )",
       "dimension": 2048
+    },
+    "letras": {
+      "model": "all-MiniLM-L6-v2 (sentence-transformers)",
+      "source": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+      "trained_on": "MiniLM, a small BERT-like language model, fine-tuned by contrastive learning on about 1 billion pairs of related texts (questions and answers, titles and abstracts, paraphrases...) so that the cosine of two text vectors measures how similar their meanings are; see the model card",
+      "output": "384 numbers per text, of length 1",
+      "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+      "commit": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "max_word_pieces": 256,
+      "dimension": 384,
+      "mode": "chunks",
+      "summary": "mean of the piece vectors weighted by word pieces, scaled to length 1"
     }
   },
-  "execucoes": {
+  "primeira_extracao": {
+    "nota": "tempo real da 1.ª extração (sem cache), CPU do portátil do André, 30 nov / 1 dez 2026",
     "capas": {
       "ficheiros": 1214,
       "falhas": [],
       "minutos": 3.0
     },
     "letras": {
-      "ficheiros": 0,
-      "falhas": [],
-      "minutos": 0.0
+      "ficheiros": 1323,
+      "falhas": [
+        "MT0002360219"
+      ],
+      "minutos": 3.0,
+      "nota": "MT0002360219 tem o ficheiro da letra vazio (0 bytes)"
     },
     "audio": {
       "ficheiros": 1323,

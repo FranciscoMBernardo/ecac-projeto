@@ -102,7 +102,11 @@ if __name__ == "__main__":
     resumo = {d: _extrair(d, limite) for d in dominios}
     anterior = json.loads(_SAIDA.read_text(encoding="utf-8")) if _SAIDA.is_file() else {}
     anterior.setdefault("modelos", {}).update(_cartoes())
-    anterior.setdefault("execucoes", {}).update(resumo)
+    # só a execução que calculou mesmo os vetores mede o custo: uma corrida que só leu a cache não o substitui
+    custo = anterior.setdefault("primeira_extracao", {})
+    for d, r in resumo.items():
+        if r["ficheiros"] and (d not in custo or r["minutos"] > custo[d].get("minutos", 0)):
+            custo[d] = r
     _SAIDA.parent.mkdir(parents=True, exist_ok=True)
     _SAIDA.write_text(json.dumps(anterior, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     print("\nresumo:", json.dumps(resumo, ensure_ascii=False))
