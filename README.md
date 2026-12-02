@@ -60,6 +60,9 @@ Entrega: sábado, 5 dez 2026, 23:59. Plano e divisão de trabalho: ver o doc "EC
 | `01_primeiro_olhar`, `02_dados`, `04_duplicados`, `05_classes`, `07_08_modelo` | Kiko |
 | `03_exploratoria`, `04_media` + `media.py`, `06_avaliacao` + `avaliacao.py` | André |
 | `04_faltas_erros`, `04_outliers` + `outliers.py` | Zé |
+| `04_06_limpo`, `09_experiencia2`, `12_grelha` | Kiko |
+| `10_aprendidas` | André |
+| `10_features_ze`, `11_selecao_ze`, `15_interpretacao_ze` | Zé |
 | `limpeza.py` (4.6: `aplicar_limpeza()`) | Kiko |
 | `preprocessamento.py` (limpeza como passos do Pipeline), `avaliacao_nested.py` (nested CV por artista) | Kiko |
 | `duplicados.py` (detetor A2/A3 para a secção 6) | Kiko |
@@ -70,6 +73,8 @@ Entrega: sábado, 5 dez 2026, 23:59. Plano e divisão de trabalho: ver o doc "EC
 | `base_app/feat_audio.py` | André |
 | `base_app/feat_cover.py` | Zé (`cover_engineered`) e André (`cover_embedding`) |
 | `base_app/app.py`, `contract.py`, `ecac_extractors/` | professores (não mexer) |
+
+> ⚠️ `grelha.py`, `avaliacao_nested.py` e `matriz_features.py` são usados pela 11, 12 e 15, e as features de áudio e a cache pela 10.1, 11 e 15: avisar o grupo antes de mexer.
 
 ### Como usar o dataset limpo (4.6) nos notebooks
 
