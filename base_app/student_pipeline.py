@@ -34,19 +34,27 @@ It does not read ``truth/``, ``merge_original/`` or ``av_values.csv``.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer, make_column_selector
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.impute import SimpleImputer
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 QUADRANTS = ("Q1", "Q2", "Q3", "Q4")
-K = 5
+
+# Secção 14: o kNN final. Os valores são escolhidos no notebook 14 (CV por artista nas 904 músicas)
+# e guardados em hiperparametros.json; estes são só o valor por omissão se o ficheiro não existir.
+HIPERPARAMETROS_JSON = Path(__file__).resolve().parent / "hiperparametros.json"
+KNN_POR_OMISSAO = {"n_neighbors": 15, "metric": "manhattan", "weights": "uniform"}
+
+# Atalhos criados pelo estrago (9, 12 e 15.3): o feat_meta ainda os calcula, mas o modelo não os vê
+ATALHOS = ("meta_duration_missing", "meta_n_genres")
 
 # 4.1.6: músicas do treino que saem por serem a mesma canção ou gravação que outra (ver limpeza.py)
 REMOVER_TREINO_4_1 = frozenset({
@@ -60,8 +68,8 @@ REMOVER_TREINO_4_1 = frozenset({
 #   feat_lyrics.py -> lyric_features     (Zé)
 #   feat_cover.py  -> cover_features     (Zé: desenhadas, André: embedding)
 from cache import cached_vector  # noqa: E402,F401  (um vetor por ficheiro, guardado em cache/)
-from feat_meta import TAG_COLUMN, make_tag_vectorizer, metadata_features  # noqa: E402
-from passos_pipeline import LimparNumericasMeta  # noqa: E402
+from feat_meta import TAG_COLUMN, metadata_features  # noqa: E402
+from passos_pipeline import ColunasDoModelo, LimparNumericasMeta  # noqa: E402
 from feat_audio import audio_features  # noqa: E402
 from feat_lyrics import lyric_embedding, lyric_features  # noqa: E402
 from feat_cover import cover_features  # noqa: E402
@@ -150,25 +158,35 @@ def feature_row(metadata, audio_path=None, lyrics_path=None, cover_path=None) ->
 
 # === STUDENT: replace this prototype with your own model pipeline.
 # Keep a scikit-learn estimator with predict and predict_proba.
-def make_pipeline() -> Pipeline:
-    """Pipeline-base (Kiko). Tudo o que aprende com os dados está aqui dentro, ajustado só no treino.
+def knn_final() -> dict:
+    """k, distância e pesos do kNN final: os do hiperparametros.json (notebook 14), senão os por omissão."""
+    if HIPERPARAMETROS_JSON.is_file():
+        return json.loads(HIPERPARAMETROS_JSON.read_text(encoding="utf-8"))
+    return dict(KNN_POR_OMISSAO)
 
-    - tags (10.5, Zé): o texto meta_tags passa pelo CountVectorizer binário (vocabulário do treino);
-    - numéricas (todas as outras colunas): limpeza da 4.3/4.4 (decisão da 9) -> mediana -> escala;
-    - kNN com k = 5 por agora: o k, a distância e a representação final saem das secções 12 e 14.
+
+def make_preprocessamento() -> Pipeline:
+    """Tudo menos o kNN: a célula "ambas + LDA 3" da 12, que a 14 levou para o modelo final.
+
+    - colunas: todas as numéricas (desenhadas da 10.1 + embeddings da 10.2 + numéricas dos metadados),
+      sem o texto das tags (10.5: não acrescentou nada) e sem os atalhos do estrago;
+    - limpeza da 4.3/4.4 na duração e no ano (decisão da 9);
+    - mediana e escala (ajustadas só no treino);
+    - LDA a 3 dimensões (12: a melhor célula).
     """
-    colunas = ColumnTransformer(
-        [
-            ("tags", make_tag_vectorizer(), TAG_COLUMN),        # string, não lista: o vectorizer quer 1D
-            ("numericas", Pipeline([
-                ("limpar", LimparNumericasMeta()),
-                ("mediana", SimpleImputer(strategy="median")),
-                ("escalar", StandardScaler()),
-            ]), make_column_selector(dtype_include=np.number)),
-        ],
-        sparse_threshold=0,                                     # tudo denso: o kNN e o scaler juntam-se melhor
-    )
-    return Pipeline([("colunas", colunas), ("knn", KNeighborsClassifier(n_neighbors=K))])
+    return Pipeline([
+        ("colunas", ColunasDoModelo(excluir=(TAG_COLUMN, *ATALHOS))),
+        ("limpar", LimparNumericasMeta()),
+        ("mediana", SimpleImputer(strategy="median", keep_empty_features=True)),
+        ("escalar", StandardScaler()),
+        ("lda", LinearDiscriminantAnalysis(n_components=3)),
+    ])
+
+
+def make_pipeline(knn: dict | None = None) -> Pipeline:
+    """Modelo final (secção 14): make_preprocessamento() + kNN. O notebook 14 e a app usam este mesmo Pipeline."""
+    return Pipeline([*make_preprocessamento().steps,
+                     ("knn", KNeighborsClassifier(**(knn or knn_final())))])
 
 
 def train(metadata_csv=None, test_csv=None, model_path=None) -> Path:

@@ -86,3 +86,26 @@ class LimparNumericasMeta(BaseEstimator, TransformerMixin):
 
     def get_feature_names_out(self, input_features=None):
         return np.asarray(input_features, dtype=object)
+
+class ColunasDoModelo(BaseEstimator, TransformerMixin):
+    """Fica com as colunas numéricas que o modelo usa, pela ordem vista no fit (secção 14).
+
+    No fit guarda as colunas numéricas, menos as de `excluir` (o texto das tags e os atalhos do
+    estrago, 9 e 15.3). No transform devolve essas colunas, por essa ordem, como float: uma linha
+    da app tem de chegar ao LDA com as mesmas colunas que o treino.
+    """
+
+    def __init__(self, excluir=()):
+        self.excluir = excluir
+
+    def fit(self, X, y=None):
+        df = pd.DataFrame(X)
+        self.colunas_ = [c for c in df.columns
+                         if c not in set(self.excluir) and pd.api.types.is_numeric_dtype(df[c])]
+        return self
+
+    def transform(self, X):
+        return pd.DataFrame(X)[self.colunas_].astype(float)
+
+    def get_feature_names_out(self, input_features=None):
+        return np.asarray(self.colunas_, dtype=object)

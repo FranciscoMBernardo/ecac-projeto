@@ -1,0 +1,5 @@
+{
+  "metric": "euclidean",
+  "n_neighbors": 21,
+  "weights": "uniform"
+}

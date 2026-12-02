@@ -60,7 +60,7 @@ Entrega: sábado, 5 dez 2026, 23:59. Plano e divisão de trabalho: ver o doc "EC
 | `01_primeiro_olhar`, `02_dados`, `04_duplicados`, `05_classes`, `07_08_modelo` | Kiko |
 | `03_exploratoria`, `04_media` + `media.py`, `06_avaliacao` + `avaliacao.py` | André |
 | `04_faltas_erros`, `04_outliers` + `outliers.py` | Zé |
-| `04_06_limpo`, `09_experiencia2`, `12_grelha` | Kiko |
+| `04_06_limpo`, `09_experiencia2`, `12_grelha`, `14_final` | Kiko |
 | `10_aprendidas` | André |
 | `10_features_ze`, `11_selecao_ze`, `15_interpretacao_ze` | Zé |
 | `limpeza.py` (4.6: `aplicar_limpeza()`) | Kiko |
@@ -68,7 +68,7 @@ Entrega: sábado, 5 dez 2026, 23:59. Plano e divisão de trabalho: ver o doc "EC
 | `duplicados.py` (detetor A2/A3 para a secção 6) | Kiko |
 | `matriz_features.py` (matriz de features com o `feature_row` da app), `grelha.py` (secção 12) | Kiko |
 | `base_app/passos_pipeline.py` (limpeza 4.3/4.4 dentro do Pipeline da app) | Kiko |
-| `base_app/student_pipeline.py`, `base_app/cache.py` | Kiko |
+| `base_app/student_pipeline.py` (modelo final da 14), `base_app/hiperparametros.json` (escrito pela 14), `base_app/cache.py` | Kiko |
 | `base_app/feat_meta.py`, `base_app/feat_lyrics.py` | Zé |
 | `base_app/feat_audio.py` | André |
 | `base_app/feat_cover.py` | Zé (`cover_engineered`) e André (`cover_embedding`) |
