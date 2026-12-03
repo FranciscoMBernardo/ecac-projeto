@@ -60,7 +60,7 @@ Entrega: sábado, 5 dez 2026, 23:59. Plano e divisão de trabalho: ver o doc "EC
 | `01_primeiro_olhar`, `02_dados`, `04_duplicados`, `05_classes`, `07_08_modelo` | Kiko |
 | `03_exploratoria`, `04_media` + `media.py`, `06_avaliacao` + `avaliacao.py` | André |
 | `04_faltas_erros`, `04_outliers` + `outliers.py` | Zé |
-| `04_06_limpo`, `09_experiencia2`, `12_grelha`, `14_final` | Kiko |
+| `04_06_limpo`, `09_experiencia2`, `12_grelha`, `14_final`, `16_app` | Kiko |
 | `10_aprendidas` | André |
 | `10_features_ze`, `11_selecao_ze`, `15_interpretacao_ze` | Zé |
 | `limpeza.py` (4.6: `aplicar_limpeza()`) | Kiko |
