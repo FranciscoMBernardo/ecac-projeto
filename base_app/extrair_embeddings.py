@@ -7,6 +7,7 @@ os notebooks, o `python student_pipeline.py` e a app só leem a cache: não volt
     python extrair_embeddings.py                 # tudo: capas, letras (se já houver), áudio
     python extrair_embeddings.py audio           # só um domínio (audio, capas, letras)
     python extrair_embeddings.py audio --limite 20   # experimentar com 20 músicas
+    python extrair_embeddings.py --restauradas   # 13: as 893 músicas que a subamostragem tirou (teto)
 
 Pode ser interrompido (Ctrl+C) e voltado a correr: o que já está na cache é saltado.
 Faz-se para TODAS as músicas do metadata.csv, teste incluído: os modelos estão congelados e cada
@@ -30,8 +31,17 @@ from student_pipeline import AUDIO_DIR, COVERS_DIR, LYRICS_DIR, METADATA_CSV, _f
 _SAIDA = Path(__file__).resolve().parent / "cache" / "modelos_usados.json"
 
 
-def _musicas() -> pd.DataFrame:
-    m = pd.read_csv(METADATA_CSV, dtype=str, keep_default_na=False)
+def _musicas(restauradas: bool = False) -> pd.DataFrame:
+    """As músicas do metadata.csv; com restauradas=True, as 893 que a subamostragem tirou (código F
+    da truth/), lidas do merge_original. Só servem o teto da 13, que as junta ao treino."""
+    if restauradas:
+        base = METADATA_CSV.parents[1]                       # build/MERGE_ECAC
+        f = pd.read_csv(base / "truth" / "truth_rows.csv", dtype=str)
+        ids = set(f.loc[f["defect_code"] == "F", "song_id"])
+        m = pd.read_csv(base / "merge_original" / "metadata.csv", dtype=str, keep_default_na=False)
+        m = m[m["Audio_Song"].isin(ids)]
+    else:
+        m = pd.read_csv(METADATA_CSV, dtype=str, keep_default_na=False)
     return m.drop_duplicates("Audio_Song")[["Audio_Song", "Lyric_Song"]].reset_index(drop=True)
 
 
@@ -53,8 +63,8 @@ def _tarefas(dominio: str, musicas: pd.DataFrame):
     raise SystemExit(f"domínio desconhecido: {dominio} (usar audio, capas ou letras)")
 
 
-def _extrair(dominio: str, limite: int | None) -> dict:
-    tarefas = [t for t in _tarefas(dominio, _musicas()) if t[1] is not None]
+def _extrair(dominio: str, limite: int | None, restauradas: bool = False) -> dict:
+    tarefas = [t for t in _tarefas(dominio, _musicas(restauradas)) if t[1] is not None]
     if limite:
         tarefas = tarefas[:limite]
     print(f"\n== {dominio}: {len(tarefas)} ficheiros", flush=True)
@@ -98,8 +108,13 @@ if __name__ == "__main__":
         k = args.index("--limite")
         limite = int(args[k + 1])
         del args[k:k + 2]
+    restauradas = "--restauradas" in args               # 13: as músicas tiradas pela subamostragem
+    if restauradas:
+        args.remove("--restauradas")
     dominios = args or ["capas", "letras", "audio"]    # o áudio é o mais lento: fica para o fim
-    resumo = {d: _extrair(d, limite) for d in dominios}
+    resumo = {d: _extrair(d, limite, restauradas) for d in dominios}
+    if restauradas:                                     # o custo da 1.ª extração é o das músicas do dataset
+        resumo = {}
     anterior = json.loads(_SAIDA.read_text(encoding="utf-8")) if _SAIDA.is_file() else {}
     anterior.setdefault("modelos", {}).update(_cartoes())
     # só a execução que calculou mesmo os vetores mede o custo: uma corrida que só leu a cache não o substitui

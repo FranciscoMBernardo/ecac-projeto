@@ -28,3 +28,6 @@ tqdm>=4.60
 
 # media.py (André, 4.5): inventário do áudio
 mutagen>=1.47
+
+# Secção 13 (André): SMOTE
+imbalanced-learn>=0.12
