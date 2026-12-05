@@ -166,8 +166,10 @@ def _ano_valido(texto, padrao) -> float:
 
 
 def _ano(metadata: dict) -> float:
-    # Year e LowestYear aparecem nos dois formatos (4.3: "fora do formato" mas datas válidas)
-    for coluna, padrao in (("Year", r"^(\d{4})-|/(\d{4})$"),
+    # Year e LowestYear aparecem nos dois formatos (4.3: "fora do formato" mas datas válidas).
+    # Year também só com o ano ("1999"): é o que uma pessoa escreve no formulário da app (16.4).
+    # No dataset não há nenhum Year assim, por isso a matriz de features não muda.
+    for coluna, padrao in (("Year", r"^(\d{4})-|/(\d{4})$|^(\d{4})$"),
                            ("ActualYear", r"^(\d{4})(?:\.0)?$"),
                            ("LowestYear", r"/(\d{4})$|^(\d{4})-")):
         ano = _ano_valido(metadata.get(coluna), padrao)
